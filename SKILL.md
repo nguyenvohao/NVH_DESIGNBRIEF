@@ -19,10 +19,10 @@ Quy trình **7 bước Multi-Agent (1 Orchestrator + 5 Agent chuyên môn)** chu
 
 ## Đầu vào & Đầu ra mặc định
 
-- **File mẫu tham khảo mặc định (tự động chọn đúng file theo lựa chọn ở cổng xác nhận):**
-  - `G:\My Drive\1.TAI LIEU\70. AI\AI DESIGNBRIEF\CAP HAU QUA C2, BAC CHIU LUA BAC II.docx` *(khi chọn `C2` + `Bậc II`)*
-  - `G:\My Drive\1.TAI LIEU\70. AI\AI DESIGNBRIEF\CAP HAU QUA C2, BAC CHIU LUA BAC III.docx` *(khi chọn `C2` + `Bậc III`)*
-  - `G:\My Drive\1.TAI LIEU\70. AI\AI DESIGNBRIEF\CAP HAU QUA C3, BAC CHIU LUA BAC I.docx` *(khi chọn `C3` + `Bậc I`)*
+- **File mẫu tham khảo mặc định (tự động chọn đúng file theo lựa chọn ở cổng xác nhận — lấy đường dẫn tương đối ngay trong thư mục skill `NVH_DESIGNBRIEF` để hoạt động trên mọi máy):**
+  - `./CAP HAU QUA C2, BAC CHIU LUA BAC II.docx` *(khi chọn `C2` + `Bậc II`)*
+  - `./CAP HAU QUA C2, BAC CHIU LUA BAC III.docx` *(khi chọn `C2` + `Bậc III`)*
+  - `./CAP HAU QUA C3, BAC CHIU LUA BAC I.docx` *(khi chọn `C3` + `Bậc I`)*
 - **Đầu vào dự án:** Hồ sơ Kiến trúc (`.pdf`, `.dwg`, `.dxf`, ảnh) + Báo cáo ĐCCT *(nếu có)* + yêu cầu riêng CĐT *(nếu có)*.
 - **Thư mục xuất kết quả:** `G:\My Drive\1.TAI LIEU\70. AI\TESTING\<TenDuAn>_DesignBrief_v<N>.docx` *(hoặc `.md` / `.pdf` theo yêu cầu — không ghi chung vào thư mục chứa file mẫu `AI DESIGNBRIEF`).*
 - **Nguyên tắc an toàn:** **Không bao giờ ghi đè** trực tiếp lên 2 file mẫu gốc. Luôn copy bản làm việc về thư mục tạm/workspace riêng của dự án.
@@ -62,7 +62,7 @@ Chi tiết nhiệm vụ từng Agent xem tại [MULTI_AGENT_ROLES.md](./referenc
 ### Bước 3 — Phân loại & Xác định Tiêu chí Kỹ thuật (`Agent 02: Standards & Env`)
 1. Phân cấp công trình (`TT 34/2026/TT-BXD`, `QCVN 03:2022/BXD`), tuổi thọ thiết kế (`≥ 50 năm`), cấp hậu quả (`C1`/`C2`/`C3`), hệ số tầm quan trọng $\gamma_n$, $\gamma_I$, bậc chịu lửa (`QCVN 06:2022/BXD` & `TT 09/2023/TT-BXD`).
 2. Khóa phiên bản tiêu chuẩn — **không dùng lẫn 2 phiên bản của cùng 1 tiêu chuẩn** (VD: không trộn `06/2021/TT-BXD` với `TT 34/2026/TT-BXD`, không trộn `TCVN 9393:2012` với `TCVN 9393:2026`).
-3. Xác định điều kiện tự nhiên theo địa điểm: Vùng gió, áp lực gió $W_0$, dạng địa hình (**chỉ chọn 1 giá trị: `A`, `B` hoặc `C`**, tuyệt đối không ghi `A/B`) (`QCVN 02:2022/BXD` + `TCVN 2737:2023`), đỉnh gia tốc nền $a_{gR}$ (**tra từ file chuẩn `G:\My Drive\1.TAI LIEU\70. AI\AI DESIGNBRIEF\UDA-Addin\UAD-05-SemicLoad TCVN 9386-1-2025.xlsm`**), $a_g = a_{gR} \cdot \gamma_I$, cấp dẻo (`DCL`/`DCM`/`DCH`) và hệ số ứng xử $q$ (`TCVN 9386-1:2025`).
+3. Xác định điều kiện tự nhiên theo địa điểm: Vùng gió, áp lực gió $W_0$, dạng địa hình (**chỉ chọn 1 giá trị: `A`, `B` hoặc `C`**, tuyệt đối không ghi `A/B`) (`QCVN 02:2022/BXD` + `TCVN 2737:2023`), đỉnh gia tốc nền $a_{gR}$ (**tự động tra theo vị trí dự án và cập nhật trực tiếp từ thư mục `./UDA-Addin/` trong `NVH_DESIGNBRIEF`: bảng `UAD-03-Tai trong hoat tai TCVN 2737-2023.xlsm`, `UAD-04-Tinh toan tai trong gio TCVN 2737-2023.xlsm` cho gió/hoạt tải và `UAD-05-SemicLoad TCVN 9386-1-2025.xlsm` cho động đất**), $a_g = a_{gR} \cdot \gamma_I$, cấp dẻo (`DCL`/`DCM`/`DCH`) và hệ số ứng xử $q$ (`TCVN 9386-1:2025`).
 4. Chọn vật liệu dự kiến (**vận dụng kinh nghiệm từ 11 hồ sơ đã đọc tại `G:\My Drive\1.TAI LIEU\70. AI\AI GEMINI MD\HO SO DA DOC\`**, chọn cấp bền bê tông `Rb`/`Rbt` đúng chuẩn `TCVN 5574:2018`, mác thép `CB240-T`/`CB500-V`, lớp bê tông bảo vệ, hàm lượng thép min/max).
 5. Xuất `standards_criteria.json`.
 6. **CỔNG XÁC NHẬN TRƯỚC KHI CHẠY (Pre-Run Confirmation Gate — BẮT BUỘC DỪNG):** Trước khi xuất file `.docx` / `.pdf` (Bước 5), **bắt buộc dùng giao diện tick chọn (`ask_question`) để Kỹ sư xác nhận trước 5 mục**:
@@ -90,6 +90,8 @@ Chi tiết nhiệm vụ từng Agent xem tại [MULTI_AGENT_ROLES.md](./referenc
    - `6. GIẢI PHÁP KẾT CẤU`
 2. **Bắt buộc thao tác trực tiếp trên bản sao file Word mẫu bằng Microsoft Word COM** (xuất cả `.docx` và `.pdf`), giữ nguyên 100% bố cục, font chữ, border của file mẫu — **không** tự chế layout HTML/Markdown rút gọn thay cho form công ty.
 3. **Quét sạch mọi ký hiệu placeholder `XXX` và `……`** trong toàn bộ nội dung, **từng ô `$doc.Tables`**, lẫn **Header/Footer của mọi section** để tự động điền thông tin trích xuất được từ hồ sơ dự án (tên dự án, địa điểm, CĐT, TVTK, quy mô, công năng thay thế dòng `chung cư căn hộ cho thuê và khách sạn`, vùng gió, `Wo`, `agR`…). Dùng dấu ngoặc kép cong Unicode (`[char]0x201C`/`[char]0x201D`) cho câu mở đầu Mục 1; **không đặt tên hàm PowerShell là `R`**; **thu gọn `SpaceBefore`/`SpaceAfter` và cỡ chữ các dòng trống trên Trang 1 & Trang 2** để dòng `TP.HCM, ngày...` không bị tràn sang trang kế tiếp; chạy kiểm tra cuối xác nhận **`TOTAL_LEFTOVER_XXX = 0`**; không ghi `(Data Missing: ...)` sau địa điểm trên bìa; không có Logo → để trống; dùng ký tự Unicode chuẩn **`γI`**.
+   - **Cấu trúc Bảng 1 (Trang 2) của mẫu Word:** Dùng 3 cột (`cột 1`: nhãn, `cột 2`: `:`, `cột 3`: giá trị). Luôn gán trực tiếp `$t1.Cell(1,3)` (Dự án), `$t1.Cell(2,3)` (Địa điểm), `$t1.Cell(3,3)` (Chủ đầu tư) và `$t1.Cell(5,1)` (Chủ đầu tư ký tên) **trước** khi chạy `Replace` toàn cục cho `XXX`.
+   - **Kiểm tra phiên bản Thông tư phân cấp trong mẫu gốc:** Tự động rà soát bảng `2.1` dòng `[3]` nếu còn `06/2021/TT-BXD` thì báo rõ ở QA hoặc cập nhật lên `34/2026/TT-BXD` theo xác nhận của Kỹ sư.
 
 ### Bước 6 — Kiểm toán chéo & Kiểm tra trực quan (`Agent 05: QA / Auditor`)
 Bắt buộc rà soát **toàn bộ 7 điểm kiểm tra lỗi** thường gặp từ mẫu cũ:
